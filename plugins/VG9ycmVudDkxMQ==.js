@@ -39,27 +39,7 @@ const get = (keywords, req) => {
         }
 
         if (torrent.name && torrent.magnet) {
-          const s = keywords.toLowerCase()
-          const r = torrent.name.toLowerCase()
-          
-          const w = s.split(' ')
-          const toMatch = w.length >= 3 ? 3 : 2
-          let match = 0
-          try {
-            r.indexOf(w[0]) >= 0 && match++ 
-            r.indexOf(w[1]) >= 0 && match++
-            r.indexOf(w[2]) >= 0 && match++
-            r.indexOf(w[3]) >= 0 && match++
-          } catch(e) { }
-            
-          if (match >= toMatch) {
-            const sxe = s.match(/s\d+e\d+/)
-            if (req.cat === 'series' && (sxe && sxe[0])) {
-              r.indexOf(sxe[0]) >= 0 && torrentsTemp.push(torrent)
-            } else {
-              torrentsTemp.push(torrent)
-            }
-          }
+          torrentsTemp.push(torrent)
         }
       } catch (e) {}
     })
