@@ -1,23 +1,22 @@
 const cheerio = require('cheerio')
 const got = require('got')
-const defaultURL = atob('aHR0cHM6Ly93d3cudG9ycmVudGRvd25sb2FkLmluZm8v')
-const name = atob('VG9ycmVudCBEb3dubG9hZA==')
+const defaultURL = atob('aHR0cHM6Ly90b3JyZW50Z2FsYXh5Lm9uZS8=')
+const name = atob('VG9ycmVudCBHYWxheHk=')
 
 const get = (query, cat) => {
   const torrents = []
-  const url = defaultURL + 'search?q=' + query
+  const url = defaultURL + 'get-posts/?keywords=' + query
   return got(url, { timeout: 3500 }).then((html) => {
     const $ = cheerio.load(html.body)
 
-    $('.table2 tr').each((index, elm) => {
+    $('.tgxtable .tgxtablerow').each((index, elm) => {
       const $elm = cheerio.load(elm)
 
       try {
-        const n = $elm('.tt-name a')
-        const t = $elm('.tt-name .smallish').text()
-        const s = $elm('.tdseed')
-        const p = $elm('.tdleech')
-        const g = $elm('.tdnormal').eq(1).text()
+        const n = $elm('a.txlight span b')
+        const t = $(elm).html().match(/magnet:\?.*announce/)[0]
+        const s = $(elm).find('span[title="Seeders/Leechers"]').eq(0).text()
+        const g = $elm('.badge-secondary').eq(0).text()
 
         if (!t.match(new RegExp(cat, 'i'))) {
           throw new Error('none')
@@ -25,9 +24,9 @@ const get = (query, cat) => {
 
         const data = {
           name: n.text(),
-          magnet: 'magnet:?xt=urn:btih:' + n[0].attribs.href.split('/')[1],
-          peers: parseInt(p.text()) || 0,
-          seeds: parseInt(s.text()) || 0,
+          magnet: t,
+          peers: s.match(/\d+/g)[1] || 0,
+          seeds: s.match(/\d+/)[0] || 0,
           size: (() => {
             let _s = 0
             const s = parseFloat(g).toString()
