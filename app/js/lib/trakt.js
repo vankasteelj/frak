@@ -6,7 +6,6 @@ const Trakt = {
     client_id: Settings.apikeys.trakt_id,
     client_secret: Settings.apikeys.trakt_secret,
     plugins: {
-      ondeck: require('trakt.tv-ondeck'),
       matcher: require('trakt.tv-matcher')
     },
     debug: true
