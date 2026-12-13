@@ -39,17 +39,31 @@ const Collection = {
       const elm = $('#navbar .shows .fa-spin')
       elm.css('opacity', update ? 0 : 1)
 
-      let ondeck
-      return new Promise((resolve) => {
-        if (slug && cached) {
-          resolve(Trakt.client.ondeck.updateOne(cached, slug))
-        } else {
-          if (update) {
-            resolve(WB.get.shows().then(Trakt.client.ondeck.getAll))
-          } else {
-            resolve(Trakt.client.ondeck.getAll())
+      const findLargest = (arr) => {
+          var largest = arr[0];
+          for (var i = 0; i < arr.length; i++) {
+              if (largest < arr[i] ) largest = arr[i];
           }
+          return largest;
+      };
+
+      let results = {
+        shows: []
+      }
+      return Trakt.client.sync.last_activities().then((lastActivities) => {
+        return findLargest([lastActivities.episodes.watched_at, lastActivities.seasons.watched_at, lastActivities.shows.watched_at])
+      }).then(last_watched => {
+        results.last_watched = last_watched
+        return Trakt.client.sync.progress.up_next({sort_how:'asc'})
+      }).then(up_next => {
+        for (let entry of up_next) {
+          results.shows.push({
+            next_episode: entry.progress.next_episode,
+            show: entry.show,
+            unseen: entry.progress.aired - entry.progress.completed
+          })
         }
+        return results
       }).then(results => {
         console.info('Trakt.tv - "show watchlist" collection recieved')
         /*ondeck = results
